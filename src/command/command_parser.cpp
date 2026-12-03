@@ -1,5 +1,6 @@
 #include "command_parser.hpp"
 
+#include <cctype>
 #include <sstream>
 #include <stdexcept>
 
@@ -11,7 +12,14 @@ Command CommandParser::parse(const std::string& input) {
     std::istringstream stream(input);
     std::string declaration;
 
-    stream >> command.operation;
+    if (!(stream >> command.operation)) {
+        throw std::invalid_argument("Missing operation");
+    }
+
+    if (command.operation != "define") {
+        throw std::invalid_argument("Unsupported operation");
+    }
+
     std::getline(stream >> std::ws, declaration);
 
     auto opening = declaration.find('(');
@@ -21,7 +29,23 @@ Command CommandParser::parse(const std::string& input) {
         throw std::invalid_argument("Invalid command syntax");
     }
 
+    if (declaration.find('(', opening + 1) != std::string::npos ||
+        declaration.find(')', closing + 1) != std::string::npos ||
+        closing != declaration.size() - 1) {
+        throw std::invalid_argument("Invalid command syntax");
+    }
+
     command.resource = declaration.substr(0, opening);
+
+    if (command.resource.empty()) {
+        throw std::invalid_argument("Missing resource name");
+    }
+
+    for (char character : command.resource) {
+        if (!std::isalnum(static_cast<unsigned char>(character)) && character != '_') {
+            throw std::invalid_argument("Invalid resource name");
+        }
+    }
 
     std::string fields = declaration.substr(opening + 1, closing - opening - 1);
     std::istringstream fieldStream(fields);
@@ -32,9 +56,23 @@ Command CommandParser::parse(const std::string& input) {
         auto start = field.find_first_not_of(" \t");
         auto end = field.find_last_not_of(" \t");
 
-        if (start != std::string::npos) {
-            command.fields.push_back(field.substr(start, end - start + 1));
+        if (start == std::string::npos) {
+            throw std::invalid_argument("Empty field");
         }
+
+        field = field.substr(start, end - start + 1);
+
+        for (char character : field) {
+            if (!std::isalnum(static_cast<unsigned char>(character)) && character != '_') {
+                throw std::invalid_argument("Invalid field name");
+            }
+        }
+
+        command.fields.push_back(field);
+    }
+
+    if (command.fields.empty()) {
+        throw std::invalid_argument("At least one field is required");
     }
 
     return command;

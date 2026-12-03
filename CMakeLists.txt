@@ -10,3 +10,17 @@ add_executable(acxius-ai
     src/main.cpp
     src/command/command_parser.cpp
 )
+
+add_executable(command-parser-test
+    tests/command_parser_test.cpp
+    src/command/command_parser.cpp
+)
+
+target_include_directories(command-parser-test PRIVATE src)
+
+enable_testing()
+
+add_test(
+    NAME command-parser
+    COMMAND command-parser-test
+)
