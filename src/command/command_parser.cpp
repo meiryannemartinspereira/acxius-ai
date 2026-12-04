@@ -16,6 +16,27 @@ Command CommandParser::parse(const std::string& input) {
         throw std::invalid_argument("Missing operation");
     }
 
+    if (command.operation == "get") {
+        std::string extra;
+
+        if (!(stream >> command.resource)) {
+            throw std::invalid_argument("Missing resource name");
+        }
+
+        if (stream >> extra) {
+            throw std::invalid_argument("Invalid command syntax");
+        }
+
+        for (char character : command.resource) {
+            if (!std::isalnum(static_cast<unsigned char>(character)) &&
+                character != '_') {
+                throw std::invalid_argument("Invalid resource name");
+            }
+        }
+
+        return command;
+    }
+
     if (command.operation != "define") {
         throw std::invalid_argument("Unsupported operation");
     }
@@ -25,7 +46,9 @@ Command CommandParser::parse(const std::string& input) {
     auto opening = declaration.find('(');
     auto closing = declaration.find(')');
 
-    if (opening == std::string::npos || closing == std::string::npos || closing < opening) {
+    if (opening == std::string::npos ||
+        closing == std::string::npos ||
+        closing < opening) {
         throw std::invalid_argument("Invalid command syntax");
     }
 
@@ -42,14 +65,18 @@ Command CommandParser::parse(const std::string& input) {
     }
 
     for (char character : command.resource) {
-        if (!std::isalnum(static_cast<unsigned char>(character)) && character != '_') {
+        if (!std::isalnum(static_cast<unsigned char>(character)) &&
+            character != '_') {
             throw std::invalid_argument("Invalid resource name");
         }
     }
 
-    std::string fields = declaration.substr(opening + 1, closing - opening - 1);
-    std::istringstream fieldStream(fields);
+    std::string fields = declaration.substr(
+        opening + 1,
+        closing - opening - 1
+    );
 
+    std::istringstream fieldStream(fields);
     std::string field;
 
     while (std::getline(fieldStream, field, ',')) {
@@ -63,7 +90,8 @@ Command CommandParser::parse(const std::string& input) {
         field = field.substr(start, end - start + 1);
 
         for (char character : field) {
-            if (!std::isalnum(static_cast<unsigned char>(character)) && character != '_') {
+            if (!std::isalnum(static_cast<unsigned char>(character)) &&
+                character != '_') {
                 throw std::invalid_argument("Invalid field name");
             }
         }
