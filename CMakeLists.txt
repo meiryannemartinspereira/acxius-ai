@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(acxius-ai
     src/main.cpp
+    src/command/command_interface.cpp
     src/command/command_parser.cpp
 )
 
