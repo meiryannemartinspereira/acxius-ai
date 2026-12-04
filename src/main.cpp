@@ -7,22 +7,28 @@ int main() {
     acxius::CommandInterface commandInterface;
     acxius::CommandParser parser;
 
-    std::string input = commandInterface.read();
+    while (true) {
+        std::string input = commandInterface.read();
 
-    try {
-        auto command = parser.parse(input);
-
-        std::cout << "Operation: " << command.operation << std::endl;
-        std::cout << "Resource: " << command.resource << std::endl;
-
-        std::cout << "Fields:" << std::endl;
-
-        for (const auto& field : command.fields) {
-            std::cout << "- " << field << std::endl;
+        if (input == "exit") {
+            std::cout << "Acxius AI terminated." << std::endl;
+            break;
         }
-    } catch (const std::exception& error) {
-        std::cerr << "Error: " << error.what() << std::endl;
-        return 1;
+
+        try {
+            auto command = parser.parse(input);
+
+            std::cout << "Operation: " << command.operation << std::endl;
+            std::cout << "Resource: " << command.resource << std::endl;
+
+            std::cout << "Fields:" << std::endl;
+
+            for (const auto& field : command.fields) {
+                std::cout << "- " << field << std::endl;
+            }
+        } catch (const std::exception& error) {
+            std::cerr << "Error: " << error.what() << std::endl;
+        }
     }
 
     return 0;
