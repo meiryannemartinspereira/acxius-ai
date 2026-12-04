@@ -1,11 +1,13 @@
 #include "command/command_interface.hpp"
 #include "command/command_parser.hpp"
+#include "definitions/definition_registry.hpp"
 
 #include <iostream>
 
 int main() {
     acxius::CommandInterface commandInterface;
     acxius::CommandParser parser;
+    acxius::DefinitionRegistry registry;
 
     while (true) {
         std::string input = commandInterface.read();
@@ -18,13 +20,11 @@ int main() {
         try {
             auto command = parser.parse(input);
 
-            std::cout << "Operation: " << command.operation << std::endl;
-            std::cout << "Resource: " << command.resource << std::endl;
+            if (command.operation == "define") {
+                registry.registerDefinition(command);
 
-            std::cout << "Fields:" << std::endl;
-
-            for (const auto& field : command.fields) {
-                std::cout << "- " << field << std::endl;
+                std::cout << "Resource registered: "
+                          << command.resource << std::endl;
             }
         } catch (const std::exception& error) {
             std::cerr << "Error: " << error.what() << std::endl;

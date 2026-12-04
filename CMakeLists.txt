@@ -10,6 +10,7 @@ add_executable(acxius-ai
     src/main.cpp
     src/command/command_interface.cpp
     src/command/command_parser.cpp
+    src/definitions/definition_registry.cpp
 )
 
 add_executable(command-parser-test
