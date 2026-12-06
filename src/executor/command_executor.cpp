@@ -1,6 +1,9 @@
 #include "command_executor.hpp"
 
+#include "../resources/resource.hpp"
+
 #include <iostream>
+#include <stdexcept>
 
 namespace acxius {
 
@@ -9,41 +12,40 @@ void CommandExecutor::run() {
         std::string input = commandInterface.read();
 
         if (input == "exit") {
-            std::cout << "Acxius AI terminated." << std::endl;
             break;
         }
 
         try {
-            auto command = parser.parse(input);
+            Command command = parser.parse(input);
             execute(command);
         } catch (const std::exception& error) {
-            std::cerr << "Error: " << error.what() << std::endl;
+            std::cout << "Error: " << error.what() << '\n';
         }
     }
 }
 
 void CommandExecutor::execute(const Command& command) {
     if (command.operation == "define") {
-        registry.registerDefinition(command);
+        Resource resource;
+        resource.name = command.resource;
 
-        std::cout << "Resource registered: "
-                  << command.resource << std::endl;
+        for (const auto& field : command.fields) {
+            resource.fields.push_back({field, FieldType::Unknown});
+        }
+
+        registry.registerDefinition(resource);
+
+        std::cout << "Resource registered: " << resource.name << '\n';
     }
 
     if (command.operation == "get") {
-        const auto& fields = registry.getFields(command.resource);
+        const Resource& resource = registry.getResource(command.resource);
 
-        std::cout << command.resource << ": ";
+        std::cout << "Resource: " << resource.name << '\n';
 
-        for (std::size_t i = 0; i < fields.size(); i++) {
-            if (i > 0) {
-                std::cout << ", ";
-            }
-
-            std::cout << fields[i];
+        for (const auto& field : resource.fields) {
+            std::cout << "- " << field.name << '\n';
         }
-
-        std::cout << std::endl;
     }
 }
 

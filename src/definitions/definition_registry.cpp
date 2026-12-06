@@ -4,19 +4,19 @@
 
 namespace acxius {
 
-void DefinitionRegistry::registerDefinition(const Command& command) {
-    if (definitions.find(command.resource) != definitions.end()) {
+void DefinitionRegistry::registerDefinition(const Resource& resource) {
+    if (definitions.find(resource.name) != definitions.end()) {
         throw std::invalid_argument("Resource already defined");
     }
 
-    definitions[command.resource] = command.fields;
+    definitions[resource.name] = resource;
 }
 
 bool DefinitionRegistry::contains(const std::string& resource) const {
     return definitions.find(resource) != definitions.end();
 }
 
-const std::vector<std::string>& DefinitionRegistry::getFields(
+const Resource& DefinitionRegistry::getResource(
     const std::string& resource
 ) const {
     auto definition = definitions.find(resource);
