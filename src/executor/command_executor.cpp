@@ -1,7 +1,5 @@
 #include "command_executor.hpp"
 
-#include "../resources/resource.hpp"
-
 #include <iostream>
 #include <stdexcept>
 
@@ -26,12 +24,7 @@ void CommandExecutor::run() {
 
 void CommandExecutor::execute(const Command& command) {
     if (command.operation == "define") {
-        Resource resource;
-        resource.name = command.resource;
-
-        for (const auto& field : command.fields) {
-            resource.fields.push_back({field, FieldType::Unknown});
-        }
+        Resource resource = resourceBuilder.build(command);
 
         registry.registerDefinition(resource);
 
