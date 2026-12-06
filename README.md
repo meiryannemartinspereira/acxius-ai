@@ -1,408 +1,577 @@
 # Acxius AI
 
-**An independent agent, automation, and AI integration ecosystem built in C++.**
+**Acxius AI** is an independent, modular automation and operations system developed in C++20. It provides its own command language, functional agents, reusable tools, data operations, and integrations with internal and external services.
 
-Acxius AI is an open-source project focused on building an independent infrastructure for functional agents, command interpretation, tool execution, and AI model integration.
+The project aims to offer a simple interface for defining resources, executing operations, managing data, and connecting different systems through a unified architecture.
 
-The project aims to provide a simple and extensible way to define data structures, execute operations, automate workflows, and interact with internal and external services through its own command language.
+AI is an optional capability that extends the system when deterministic processing is insufficient. The core functionality must remain independent of language models.
 
-Acxius AI prioritizes deterministic execution and functional agents, minimizing the need for large language models (LLMs) in operations that can be handled through predefined logic, functions, and tools.
+---
 
-The system is designed to operate independently while remaining compatible with the broader Acxius ecosystem.
+## 1. Vision
 
-## Project Vision
+Acxius AI is designed to become an extensible system capable of:
 
-Acxius AI aims to provide an independent foundation for building applications and automation systems through functional agents.
+- Defining and managing data resources.
+- Executing reusable operations.
+- Performing CRUD operations.
+- Importing and exporting structured data.
+- Connecting to internal and external APIs.
+- Automating workflows.
+- Using AI models when additional interpretation or reasoning is necessary.
 
-The central idea is to allow developers to define structures, describe operations, and execute commands through a dedicated language designed for the Acxius ecosystem.
+The goal is to allow new resources, tools, and integrations to be added without requiring changes across multiple unrelated components.
 
-Rather than depending on an LLM to interpret and execute every operation, Acxius uses its own command language, parser, resolver, agents, functions, and tool execution mechanisms.
+The command interface should remain simple while the internal architecture handles the complexity.
 
-AI models remain optional components that can extend the system when natural language interpretation, contextual reasoning, or content generation is needed.
+---
 
-The project focuses on:
+## 2. Core Principles
 
-- A dedicated command language.
-- Functional and deterministic agents.
-- Independent command interpretation and execution.
-- Data structure definition and object creation.
-- Tool registration and execution.
-- Reusable CRUD operations.
-- HTTP communication and API integration.
-- Workflow orchestration.
-- Optional AI model integration.
-- Integration with internal and external services.
-- Compatibility with the broader Acxius ecosystem.
+The architecture follows these principles:
 
-## Core Concept
+### Deterministic execution first
 
-Acxius AI introduces its own command language, allowing developers to describe operations through a simple and consistent syntax.
+Operations should use predictable, rule-based execution whenever possible.
 
-The language is designed to express data structures, object creation, data manipulation, and execution instructions.
+AI should not be required for basic functionality, data integrity, or application rules.
+
+### Optional AI integration
+
+Language models can assist with interpretation, inference, and other tasks that cannot be confidently resolved through deterministic rules.
+
+The system must remain functional without an AI provider.
+
+### Modular architecture
+
+Each component has a clearly defined responsibility and communicates through explicit interfaces.
+
+### Reusability
+
+Tools, services, and operations should be reusable across different execution contexts.
+
+### Extensibility
+
+Adding a new resource or operation should not require modifying several unrelated parts of the system.
+
+### Separation of concerns
+
+Command interpretation, business rules, data persistence, AI integration, and external communication must remain independent responsibilities.
+
+---
+
+## 3. Architecture Overview
+
+The architecture is organized into the following components:
+
+```text
+Acxius AI
+│
+├── Command
+│   ├── Command Interface
+│   └── Command Parser
+│
+├── Agent
+│   └── Operation Coordination
+│
+├── Model
+│   └── Optional AI Integration
+│
+├── Inference
+│   └── Field Type Inference
+│
+├── Resources
+│   ├── Resource
+│   └── Resource Builder
+│
+├── Definitions
+│   └── Definition Registry
+│
+├── Tools
+│   ├── Tool Registry
+│   └── Executable Operations
+│
+├── Services
+│   └── Application Logic
+│
+├── Repositories
+│   └── Data Persistence
+│
+└── Integrations
+    └── HTTP Client / External APIs
+```
+
+This structure represents the intended architecture. Some components are already implemented, while others are part of the development roadmap.
+
+---
+
+## 4. Component Responsibilities
+
+### Command
+
+Represents instructions entered by the user.
+
+The command layer is responsible for receiving and parsing the custom command language.
+
+It should not infer data types, execute business rules, or communicate directly with databases.
 
 Example:
 
 ```text
 define Person(name, age, phone)
-
-create Person("Ana", 33, "344234243")
 ```
 
-The system should be able to:
+The parser transforms the instruction into a structured `Command`.
 
-1. Receive the command.
-2. Interpret its syntax.
-3. Identify the requested operation and resource.
-4. Resolve the appropriate tool.
-5. Execute the corresponding function.
-6. Construct the requested object.
-7. Persist the data.
-8. Return the execution result.
+### Agent
 
-This mechanism allows Acxius to execute structured operations without requiring an LLM.
+Coordinates operations and connects the system's capabilities.
 
-The command language will be developed and evolved as part of Acxius AI, independently of its implementation language.
+The Agent is responsible for:
 
-## Command Language
+- Understanding the operation context.
+- Coordinating deterministic inference.
+- Identifying unresolved information.
+- Requesting AI assistance when necessary.
+- Validating information returned by the AI layer.
+- Coordinating the execution of the requested operation.
 
-The Acxius command language is a fundamental part of the project.
+The Agent should not directly control database integrity, generate identifiers, or implement persistence logic.
 
-It is designed to provide a readable and expressive interface for defining structures and executing operations.
+### Model
 
-### Structure Definition
+Defines the abstraction for communication with AI models.
+
+AI integration is optional and should be isolated from the core execution flow.
+
+The Model layer can support different providers without coupling the rest of the system to a specific model.
+
+### FieldTypeInference
+
+Responsible for deterministic field type inference.
+
+It should use general rules, patterns, regular expressions, and available evidence instead of relying on hardcoded conditions for individual field names.
+
+When the available evidence is insufficient, the field remains unresolved.
+
+The inference component does not depend on the command parser or on a specific AI provider.
+
+### Resource
+
+Represents a data structure defined within Acxius AI.
+
+A Resource contains its name and its fields, including their inferred or explicitly defined types.
+
+Example:
+
+```text
+Person
+├── name: String
+├── age: Integer
+└── phone: String
+```
+
+### ResourceBuilder
+
+Responsible for constructing Resource objects from structured information.
+
+It should not interpret commands or independently decide field types.
+
+### DefinitionRegistry
+
+Stores and retrieves registered resource definitions.
+
+It provides a centralized way to access the resources defined in the system.
+
+### Tools
+
+Represent executable capabilities available to agents.
+
+Tools should be reusable and independent of the command interface.
+
+Examples include:
+
+- Creating records.
+- Retrieving records.
+- Updating records.
+- Deleting records.
+- Importing data.
+- Exporting data.
+- Calling external APIs.
+
+### Services
+
+Contain application-level operations and business rules.
+
+They coordinate the work required to perform an operation without depending on how the user requested it.
+
+### Repositories
+
+Handle data persistence.
+
+Repositories isolate storage mechanisms from application logic, allowing the system to evolve its storage implementation without coupling services to a specific database.
+
+### Integrations
+
+Provide communication with internal and external systems.
+
+The initial HTTP integration is intended to support common REST operations, JSON, headers, authentication, timeouts, and error handling.
+
+---
+
+## 5. Hybrid Type Inference
+
+Acxius AI uses a hybrid inference strategy.
+
+The system first attempts to identify field types deterministically. AI is only requested when the deterministic process cannot confidently resolve a field.
+
+### Inference flow
+
+```text
+Command
+   │
+   ▼
+FieldTypeInference
+   │
+   ▼
+Deterministic Rules
+   │
+   ├── Recognized
+   │      │
+   │      ▼
+   │   Inferred Type
+   │
+   └── Unknown / Ambiguous
+          │
+          ▼
+       Agent
+          │
+          ▼
+      Optional AI Model
+          │
+          ▼
+     Response Validation
+          │
+          ▼
+      Resolved Type
+```
+
+### Example
+
+User command:
+
+```text
+define Person(name, age, phone, taxId)
+```
+
+The parser produces a command containing the resource name and field names.
+
+The deterministic inference component attempts to identify the types.
+
+Possible result:
+
+| Field | Type |
+|---|---|
+| name | String |
+| age | Integer |
+| phone | String |
+| taxId | Unknown |
+
+The unresolved field can be sent to the AI layer with the relevant context.
+
+The Agent validates the response before accepting the inferred type.
+
+If the response is invalid or inconclusive, the field remains `Unknown` or requires user confirmation.
+
+**Important rules:**
+
+- AI must not modify resource definitions directly.
+- AI responses must be validated.
+- Uncertain information must not be treated as fact.
+- Deterministic inference must work without an AI provider.
+- Field names alone are not always sufficient to determine a type.
+
+---
+
+## 6. Resource Definition
+
+The command language should remain simple.
+
+Users should not need to manually specify field types in ordinary resource definitions.
+
+Example:
 
 ```text
 define Person(name, age, phone)
+define Product(name, price)
+define Company(name, taxId)
 ```
 
-Declares a data structure that Acxius can use to construct and manage objects.
+Acxius AI is responsible for processing the definitions and resolving field types through its inference architecture.
 
-### Object Creation
+The objective is to keep the interface intuitive while preserving structured and validated internal representations.
 
-```text
-create Person("Ana", 33, "344234243")
-```
+---
 
-Constructs an instance of the registered structure and sends it to the persistence layer.
+## 7. Data Operations
 
-### Data Retrieval
+Acxius AI is intended to provide reusable CRUD operations:
 
-```text
-get Person(id: 1)
-```
-
-Retrieves an existing object.
-
-### Data Update
-
-```text
-update Person(id: 1, age: 34)
-```
-
-Updates the specified fields of an existing object.
-
-### Data Removal
-
-```text
-remove Person(id: 1)
-```
-
-Removes an existing object.
-
-### HTTP Route Definition
-
-```text
-route POST "/people" -> create Person
-```
-
-Associates an HTTP route with an operation defined in Acxius.
-
-These examples represent the initial direction of the language. Its syntax and execution mechanisms will evolve incrementally as the parser and runtime capabilities are implemented.
-
-## Architecture
-
-Acxius AI follows a modular architecture in which commands are interpreted and resolved into executable operations.
-
-```text
-Command Interface
-       |
-       v
- Command Parser
-       |
-       v
- Agent / Resolver
-       |
-       v
-  Tool Registry
-       |
-       v
- Functions / Services
-       |
-       v
-   Repositories
-       |
-       v
-    Storage
-```
-
-AI models can optionally participate in the process when additional interpretation or generation capabilities are required.
-
-### Core Components
-
-| Component | Responsibility |
+| Operation | Purpose |
 |---|---|
-| Command Interface | Receives commands from terminals, applications, and other interfaces. |
-| Command Language | Defines the syntax used to describe structures and operations. |
-| Command Parser | Interprets commands and extracts operations, resources, and parameters. |
-| Agent | Coordinates execution and manages operation workflows. |
-| Resolver | Identifies the requested operation and its corresponding tool. |
-| Tool Registry | Registers and locates available tools. |
-| Functions | Executes specific operations and object construction. |
-| Services | Implements application operations and business logic. |
-| Repositories | Handles data access and persistence. |
-| Model | Provides optional AI model integration. |
-| HTTP Client | Handles communication with HTTP services and APIs. |
+| CREATE | Create records |
+| READ | Retrieve records |
+| UPDATE | Modify existing records |
+| DELETE | Remove records |
 
-Components are designed to remain independent and communicate through simple, well-defined interfaces.
+These operations should be implemented through reusable tools and services.
 
-## Agents and Tools
+The same application logic should be available regardless of whether an operation originates from the command interface, an agent, or an external integration.
 
-Agents are responsible for coordinating operations and selecting the tools required to execute them.
+### Initial persistence strategy
 
-Tools expose specific capabilities that agents can discover and execute.
+The first implementation will prioritize in-memory storage to establish the complete execution flow.
 
-The initial goal is to support deterministic operations through predefined functions and registered tools.
+Database persistence will be introduced incrementally.
 
-Agents should be able to execute operations independently of AI models whenever the requested task can be resolved through predefined logic.
+SQLite is a planned initial database option, followed by the possibility of supporting PostgreSQL and other storage systems.
 
-This approach allows the system to perform structured operations with predictable behavior and minimal external dependencies.
+---
 
-## CRUD Operations
+## 8. Import and Export
 
-Acxius AI aims to provide a reusable mechanism for data operations.
+The system is intended to support structured data exchange.
 
-The initial CRUD operations are:
+Planned capabilities include:
 
-- **CREATE:** Constructs and persists objects.
-- **READ:** Retrieves and queries existing objects.
-- **UPDATE:** Modifies existing objects.
-- **DELETE:** Removes objects.
+- CSV import and export.
+- Excel import and export.
+- Data validation.
+- Resource-based field mapping.
+- Reusable import and export operations.
 
-These operations should work with different data structures and storage implementations.
+These capabilities should be implemented independently of the command interface and exposed through reusable tools and services.
 
-The goal is to avoid implementing the same execution logic for every resource.
+---
 
-## Storage
+## 9. HTTP and External Integrations
 
-Acxius AI separates application operations from data persistence.
+Acxius AI is designed to communicate with internal and external services.
 
-Repositories are responsible for providing access to stored data without exposing storage implementation details to agents and tools.
+The HTTP integration should provide a reusable communication layer.
 
-The initial implementation will use in-memory storage.
-
-Future implementations may support:
-
-- SQLite.
-- PostgreSQL.
-- MySQL.
-- MongoDB.
-- Other storage systems through compatible interfaces.
-
-Changing the storage implementation should not require rewriting the agent or tool execution logic.
-
-## HTTP Integration
-
-Acxius AI will support communication with internal and external services regardless of their implementation language or internal architecture, provided they expose compatible interfaces.
-
-Initial HTTP capabilities:
+Initial planned capabilities:
 
 - GET
 - POST
 - PUT
 - DELETE
-- HTTP and HTTPS.
-- JSON request and response handling.
+- JSON serialization and deserialization.
 - Custom headers.
 - Authentication.
-- Request parameters and payloads.
-- Timeout configuration.
-- HTTP status and connection error handling.
+- Request timeouts.
+- Error handling.
 
-### Route Registration
+External API communication should be independent of the command parser and the AI model.
 
-Acxius aims to provide a declarative mechanism for associating operations with HTTP routes.
+The Agent can coordinate integrations through available tools and services.
 
-Example:
+---
+
+## 10. Independence from Acxius Engine and Runtime
+
+Acxius AI is an independent project.
+
+It does not depend on Acxius Engine or Acxius Runtime for its core operations.
+
+Its command processing, agents, tools, resource management, persistence, and integrations are implemented within its own architecture.
+
+Future communication with other Acxius ecosystem components may happen through explicit interfaces, such as HTTP APIs.
+
+---
+
+## 11. Technology
+
+| Technology | Purpose |
+|---|---|
+| C++20 | Core implementation |
+| CMake | Build system |
+| CTest | Automated tests |
+| HTTP | External communication |
+| JSON | Structured data exchange |
+| AI Models | Optional inference and assistance |
+
+The architecture should avoid unnecessary dependencies and keep integrations replaceable.
+
+---
+
+## 12. Current Project Structure
+
+The current implementation includes:
 
 ```text
-route POST "/people" -> create Person
+acxius-ai/
+│
+├── CMakeLists.txt
+│
+├── src/
+│   ├── command/
+│   │   ├── command.hpp
+│   │   ├── command_interface.cpp
+│   │   ├── command_interface.hpp
+│   │   ├── command_parser.cpp
+│   │   └── command_parser.hpp
+│   │
+│   ├── definitions/
+│   │   ├── definition_registry.cpp
+│   │   └── definition_registry.hpp
+│   │
+│   ├── executor/
+│   │   ├── command_executor.cpp
+│   │   └── command_executor.hpp
+│   │
+│   ├── resources/
+│   │   ├── resource.hpp
+│   │   ├── resource_builder.cpp
+│   │   └── resource_builder.hpp
+│   │
+│   ├── agent/
+│   │   └── agent.hpp
+│   │
+│   ├── models/
+│   │   └── model.hpp
+│   │
+│   └── main.cpp
+│
+└── tests/
+    └── command_parser_test.cpp
 ```
 
-When a request reaches the registered route, Acxius should:
+This is the current project structure, not the final architecture. New modules will be introduced as their responsibilities are implemented.
 
-1. Identify the route and HTTP method.
-2. Resolve the associated operation.
-3. Receive and validate the request payload.
-4. Construct the appropriate object.
-5. Execute the corresponding service.
-6. Persist the data.
-7. Return the operation result.
+---
 
-The HTTP interface and command execution system should remain independent components.
+## 13. Current Implementation Status
 
-## AI Model Integration
+### Implemented
 
-AI models are optional components of Acxius AI.
+- C++20 project configuration with CMake.
+- Command interface.
+- Command parser.
+- Structured Command representation.
+- Resource and ResourceField models.
+- FieldType enumeration.
+- Unknown field type.
+- ResourceBuilder.
+- DefinitionRegistry.
+- Command execution for resource definition and retrieval.
+- Initial automated parser tests.
 
-The project does not aim to make LLMs mandatory for every operation.
+### In Development
 
-Instead, models can extend the system with capabilities such as:
+- Deterministic field type inference.
+- Agent orchestration.
+- AI fallback integration.
+- Resource definition validation.
+- Expanded operation execution.
 
-- Natural language interpretation.
-- Content generation.
-- Contextual reasoning.
-- Complex instruction interpretation.
-- Code generation.
+### Planned
 
-Deterministic operations should remain executable without model interaction.
+- Tool abstraction and Tool Registry.
+- Reusable CRUD operations.
+- In-memory data storage.
+- Services and Repositories.
+- CSV and Excel import/export.
+- HTTP client and REST integrations.
+- Optional AI provider implementations.
+- Expanded automated tests.
 
-This approach prioritizes independence, predictable behavior, performance, and reduced infrastructure requirements.
+---
 
-## Acxius Ecosystem
+## 14. Development Roadmap
 
-Acxius AI is an independent component of the broader Acxius ecosystem.
+Development will prioritize completing a functional end-to-end flow before expanding the system.
 
-The ecosystem consists of three main projects:
+### Phase 1 — Resource Definition
 
-### Acxius Engine
+- Complete deterministic type inference.
+- Integrate inference with Agent.
+- Implement optional AI fallback.
+- Validate and register resource definitions.
 
-Responsible for language processing, parsing, and code interpretation and execution.
+### Phase 2 — Data Operations
 
-Acxius Engine provides an independent execution infrastructure that can be integrated with other components through defined interfaces.
+- Introduce reusable Tool interfaces.
+- Implement Tool Registry.
+- Implement in-memory storage.
+- Implement CREATE, READ, UPDATE, and DELETE.
+- Connect tools, services, and repositories.
 
-### Acxius Runtime
+### Phase 3 — Data Exchange
 
-Responsible for execution lifecycle management, sessions, environments, and execution contexts.
+- CSV import and export.
+- Excel import and export.
+- Resource-based mapping and validation.
 
-Acxius Runtime manages the execution environment independently of the application logic.
+### Phase 4 — HTTP Integrations
 
-### Acxius AI
+- Implement HTTP client.
+- Support REST operations.
+- Add JSON handling.
+- Support authentication and request configuration.
+- Integrate external services through reusable tools.
 
-Responsible for its own command language, functional agents, tools, optional AI model integration, and communication with internal and external services.
+### Phase 5 — AI Capabilities
 
-Acxius AI maintains its own command interpretation and operation execution mechanisms.
+- Implement AI provider integrations.
+- Improve inference and contextual interpretation.
+- Allow agents to use AI capabilities when necessary.
+- Preserve deterministic execution as the foundation.
 
-It does not require Acxius Engine or Runtime to perform its core CRUD operations or communicate with external services.
+---
 
-When needed, Acxius AI can integrate with Engine and Runtime through well-defined interfaces.
+## 15. Build and Run
 
-The three projects remain independent and can evolve separately.
-
-## Technology Stack
-
-- Language: C++20.
-- Build System: CMake.
-- Command Interface: Acxius Command Language.
-- Communication: HTTP / HTTPS.
-- Data Exchange: JSON.
-- Initial Storage: In-memory.
-- Development Approach: Modular architecture and incremental implementation.
-
-## Development Principles
-
-Acxius AI follows these principles:
-
-- Prefer deterministic execution over unnecessary AI model calls.
-- Maintain an independent command language.
-- Keep modules small and focused.
-- Maintain clear separation of responsibilities.
-- Prefer simple interfaces and direct communication.
-- Avoid unnecessary dependencies and abstractions.
-- Support multiple storage implementations.
-- Keep components independent.
-- Prioritize reusable functions and tools.
-- Implement and validate functionality incrementally.
-
-## Project Roadmap
-
-The project will evolve through small, functional implementations.
-
-Planned development stages:
-
-1. Establish the project structure and build configuration.
-2. Define the initial Acxius command language.
-3. Implement the command parser.
-4. Implement command interpretation and resolution.
-5. Implement data structure registration.
-6. Implement object construction.
-7. Implement in-memory storage.
-8. Implement the initial CRUD operations.
-9. Implement the Agent and tool registry.
-10. Implement HTTP communication and route registration.
-11. Support external API integration.
-12. Introduce optional AI model integration.
-13. Explore integration with Acxius Engine and Runtime.
-
-The roadmap may evolve as the architecture and requirements become clearer.
-
-## Getting Started
-
-### Requirements
-
-- C++ compiler with C++20 support.
-- CMake.
-- Git.
-
-### Clone the Repository
-
-```bash
-git clone <repository-url>
-cd acxius-ai
-```
-
-### Configure the Project
+Configure the project:
 
 ```bash
 cmake -S . -B build
 ```
 
-### Build
+Build:
 
 ```bash
 cmake --build build
 ```
 
-Build instructions will be expanded as the initial implementation becomes available.
+Run tests:
 
-## Contributing
+```bash
+ctest --test-dir build --output-on-failure
+```
 
-Contributions are welcome!
+Run Acxius AI:
 
-Acxius AI is being developed as an open-source project for developers interested in functional agents, command languages, automation, AI integration, API communication, and modular C++ software architecture.
-
-When contributing:
-
-- Understand the existing architecture.
-- Keep changes focused.
-- Avoid unnecessary abstractions.
-- Preserve module independence.
-- Build and validate changes before submitting them.
-- Use clear and descriptive commit messages.
-
-## Project Status
-
-Acxius AI is in its initial architecture and implementation planning phase.
-
-The project is currently defining its command language, command interpretation system, agent execution model, tool interfaces, and storage architecture.
-
-Development will prioritize a functional deterministic execution foundation before introducing additional AI capabilities.
-
-## License
-
-A license has not yet been specified for this project.
-
-Until a license is added, the project remains subject to the default copyright restrictions.
+```bash
+./build/acxius-ai
+```
 
 ---
 
-**Acxius AI — Connecting intelligence, agents, tools, and services.**
+## 16. Project Direction
+
+Acxius AI is being developed as a modular system for data operations, automation, and integrations.
+
+Its central idea is to combine:
+
+- A simple command language.
+- Deterministic execution.
+- Functional agents.
+- Reusable tools.
+- Independent services and repositories.
+- Optional AI capabilities.
+- Extensible integrations.
+
+AI should enhance the system, not become a requirement for its existence.
+
+**Acxius AI — A modular system for intelligent operations and integrations.**
