@@ -1,619 +1,354 @@
 # Acxius AI
 
-**Acxius AI** is an independent, modular intelligent operations system developed in C++20.
+**Acxius AI** is an independent, modular data management and execution system developed in C++20.
 
-It is designed to understand data, interpret structures, organize resources, execute operations, and integrate different systems through a unified architecture.
+Its purpose is to receive data, understand its structure, organize resources, and execute operations through a simple and reusable architecture.
 
-Acxius AI provides its own command language, functional agents, reusable tools, data interpretation capabilities, and integrations with internal and external services.
+Acxius provides its own command language and is designed to support multiple input sources, data interpretation, reusable operations, and external integrations.
 
-Its central idea is to receive information from different sources, understand what that information represents, and determine how it can be organized and used.
+The system follows a deterministic-first approach: core operations must work reliably without depending on AI models.
 
-AI is an optional capability that extends the system when deterministic processing is insufficient. The core functionality must remain independent of language models.
-
----
-
-## 1. Vision
-
-Acxius AI aims to become an intelligent system capable of understanding and operating on data from different sources.
-
-Rather than requiring users to manually define every structure, type, and operation, Acxius should progressively develop the ability to interpret incoming information, identify its structure, recognize its meaning, and organize it into reusable resources.
-
-The system is designed to evolve toward the following capabilities:
-
-- Understanding data received from different sources.
-- Recognizing structures, values, types, and relationships.
-- Inferring field types and semantic meanings.
-- Discovering and proposing new resources.
-- Managing dynamic and evolving schemas.
-- Executing reusable data operations.
-- Importing and exporting structured information.
-- Connecting to internal and external APIs.
-- Coordinating agents, tools, and services.
-- Understanding objectives and organizing operations to achieve them.
-- Using AI models when additional interpretation or reasoning is necessary.
-
-The command interface should remain simple while the internal architecture handles the complexity.
-
-The long-term objective is to allow users to describe what they need while Acxius determines how to interpret, organize, and execute the required operations.
+AI will be introduced progressively as an optional capability to improve data interpretation and contextual understanding.
 
 ---
 
-## 2. Core Principles
+## 1. Core Principles
 
-### Deterministic execution first
+### Simplicity First
 
-Operations should use predictable, rule-based execution whenever possible.
+Build functional features before introducing additional abstractions or architectural complexity.
 
-AI should not be required for basic functionality, data integrity, validation, or application rules.
+### Deterministic Execution
 
-### Intelligent data understanding
+Basic operations, validation, and data integrity must not depend on AI.
 
-Acxius should not depend exclusively on predefined field names or manually registered structures.
+### Modular Architecture
 
-It should progressively develop the ability to understand new data through structural analysis, native type detection, semantic interpretation, context, and available evidence.
-
-### Optional AI integration
-
-Language models can assist with interpretation, inference, contextual understanding, planning, and other tasks that cannot be confidently resolved through deterministic processing.
-
-The system must remain functional without an AI provider.
-
-### Modular architecture
-
-Each component has a clearly defined responsibility and communicates through explicit interfaces.
+Each component must have a clear responsibility and communicate through defined interfaces.
 
 ### Reusability
 
-Tools, services, and operations should be reusable across different execution contexts and input sources.
+The same operations should work across different input sources.
 
-### Extensibility
+### Controlled Data Management
 
-Adding new resources, interpreters, tools, operations, or integrations should not require modifying several unrelated components.
+Data must be validated before being stored or modified. Uncertain interpretations must never be treated as confirmed information.
 
-### Source independence
+### Progressive Development
 
-The origin of incoming data should not determine the business logic used to process it.
-
-Terminal commands, HTTP requests, files, and external services should converge on shared internal representations and operations.
-
-### Separation of concerns
-
-Input handling, data interpretation, business rules, execution, persistence, AI integration, and external communication must remain independent responsibilities.
-
-### Controlled intelligence
-
-An interpretation is not automatically a fact.
-
-Inferred information must be validated, uncertainty must be represented, and structural changes or sensitive operations must follow explicit policies.
+New capabilities should be introduced only when they are needed by the current implementation.
 
 ---
 
-## 3. Architectural Overview
+## 2. Initial Architecture
 
-The architecture is organized around five major capabilities:
-
-1. Data Input and Normalization.
-2. Data Understanding.
-3. Resource and Schema Management.
-4. Agents, Tools, and Execution.
-5. Integrations and Persistence.
+The initial architecture focuses on a small number of components working together.
 
 ```text
 Acxius AI
 │
-├── Inputs
-│   ├── Command Interface
-│   ├── HTTP / REST
-│   ├── File Import
-│   └── External Systems
+├── Input
+│   └── Command Interface
 │
-├── Adapters
-│   ├── Command Adapter
-│   ├── HTTP Adapter
-│   ├── File Adapter
-│   └── Integration Adapter
+├── Command
+│   ├── Command Parser
+│   └── Command Representation
 │
-├── Data Understanding
-│   ├── Data Parser
-│   ├── Type Detector
-│   ├── Field Type Inference
-│   ├── Semantic Analyzer
-│   ├── Context Analyzer
-│   └── Evidence Analysis
+├── Executor
+│   └── Command Executor
 │
 ├── Resources
 │   ├── Resource
-│   ├── Resource Builder
-│   ├── Schema Management
+│   └── Resource Builder
+│
+├── Definitions
 │   └── Definition Registry
 │
-├── Agent
-│   ├── Operation Coordination
-│   ├── Context Management
-│   └── Optional AI Assistance
+├── Data
+│   ├── Data Service
+│   └── Repository
 │
-├── Models
-│   └── AI Provider Abstraction
-│
-├── Tools
-│   ├── Tool Interface
-│   ├── Tool Registry
-│   └── Executable Operations
-│
-├── Services
-│   └── Application Logic
-│
-├── Repositories
-│   └── Data Persistence
-│
-└── Integrations
-    ├── HTTP Client
-    └── External APIs
+└── Main
 ```
 
-This structure represents the intended architecture. Some components are already implemented, while others are part of the development roadmap.
+### Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| Command Interface | Receives user input |
+| Command Parser | Interprets commands |
+| Command | Represents parsed instructions |
+| Command Executor | Coordinates command execution |
+| Resource | Represents a data structure |
+| Resource Builder | Constructs resources |
+| Definition Registry | Registers and retrieves resources |
+| Data Service | Applies data operation rules |
+| Repository | Stores and retrieves records |
+| Main | Starts the application |
+
+Additional components will be introduced when required.
 
 ---
 
-## 4. Data Input and Normalization
+## 3. Initial Functional Flow
 
-Acxius should receive information from different sources without coupling its internal operations to a specific input mechanism.
-
-### Supported and planned input sources
-
-- Custom command language.
-- HTTP requests and REST APIs.
-- JSON documents.
-- CSV files.
-- Excel spreadsheets.
-- Internal services.
-- External systems.
-- Future integrations.
-
-Each input source should have its own adapter.
-
-Adapters are responsible for receiving and translating incoming information into a common internal representation.
-
-The same operation should be reusable regardless of whether its input originated from the terminal, HTTP, a file, or another service.
-
-### Example: Terminal
+The first objective is to establish a complete execution flow.
 
 ```text
-define Person(name, age, phone)
-
-create Person("Ana", 33, "980989088080")
+User Input
+    |
+    v
+Command Interface
+    |
+    v
+Command Parser
+    |
+    v
+Command Executor
+    |
+    v
+Resource Registry
+    |
+    v
+Data Service
+    |
+    v
+In-Memory Repository
+    |
+    v
+Execution Result
 ```
 
-### Example: HTTP
+Each stage must produce a predictable result.
 
-```http
-POST /data
-Content-Type: application/json
-```
-
-```json
-{
-  "name": "Ana",
-  "age": 33,
-  "phone": "980989088080"
-}
-```
-
-Both inputs should eventually reach the same internal processing and execution layers.
-
-The input source should not need to implement its own version of the business operation.
+The same internal execution logic should eventually support terminal commands, HTTP requests, and file imports.
 
 ---
 
-## 5. Data Understanding
+## 4. Resource Management
 
-Data Understanding is a central capability of Acxius AI.
+Resources represent structured entities within Acxius.
 
-Its purpose is to interpret incoming information, recognize its structure, identify types, analyze semantic meaning, and gather contextual evidence.
-
-The system should not be limited to predefined field names or previously registered resources.
-
-It should progressively develop the ability to interpret unfamiliar data.
-
-### 5.1 Structural Analysis
-
-Identifies the structure of incoming information.
-
-Examples:
-
-- Objects.
-- Arrays.
-- Nested objects.
-- Collections.
-- Primitive values.
-- Null values.
-- Repeated structures.
-
-### 5.2 Native Type Detection
-
-Recognizes the native representation of values.
-
-Initial types include:
-
-- String.
-- Integer.
-- Decimal.
-- Boolean.
-- Null.
-- Object.
-- Array.
-
-Additional types such as UUID, Date, and DateTime may be introduced as the internal data model evolves.
-
-### 5.3 Field Type Inference
-
-Determines the most appropriate field type using available evidence.
-
-The inference process should consider:
-
-- Field names.
-- Naming patterns.
-- Value representations.
-- Value formats.
-- Existing resource definitions.
-- Related fields.
-- Contextual information.
-- Repeated observations.
-
-It should use general rules and patterns instead of hardcoded conditions for individual field names.
-
-When evidence is insufficient, the result must remain unresolved rather than inventing a type.
-
-### 5.4 Semantic Analysis
-
-Attempts to understand what fields and values represent.
-
-For example:
-
-| Field | Native type | Possible meaning |
-|---|---|---|
-| name | String | Person's name |
-| age | Integer | Age |
-| phone | String | Telephone number |
-| total | Decimal | Monetary amount |
-| active | Boolean | Active status |
-| createdAt | String | Possible date and time |
-
-Native types and semantic meanings must remain separate.
-
-A string containing digits is not necessarily a number. A numeric value is not necessarily a quantity suitable for mathematical operations.
-
-### 5.5 Context Analysis
-
-Uses relationships between fields, existing resources, previous observations, and available domain information to improve interpretation.
-
-For example, an object containing `city` and `state` inside an `address` field may represent an address structure.
-
-Context should help resolve ambiguity without replacing validation.
-
-### 5.6 Evidence and Uncertainty
-
-The interpretation process should preserve information about the evidence used to reach a conclusion.
-
-The system should distinguish:
-
-- Recognized information.
-- Inferred information.
-- Ambiguous information.
-- Unknown information.
-- User-confirmed information.
-
-This distinction is important for reliable schema evolution and data validation.
-
----
-
-## 6. Hybrid Intelligence
-
-Acxius uses a deterministic-first strategy with optional AI assistance.
-
-The system should attempt to resolve information using available rules and evidence before requesting assistance from a language model.
-
-### Interpretation flow
-
-```text
-Incoming Data
-     │
-     ▼
-Data Understanding
-     │
-     ▼
-Structural Analysis
-     │
-     ▼
-Native Type Detection
-     │
-     ▼
-Semantic and Context Analysis
-     │
-     ▼
-Evidence Evaluation
-     │
-     ▼
-Is the interpretation sufficient?
-     │
-     ├── Yes
-     │    │
-     │    ▼
-     │  Deterministic Result
-     │
-     └── No
-          │
-          ▼
-        Agent
-          │
-          ▼
-     Optional AI Model
-          │
-          ▼
-     Validate AI Response
-          │
-          ▼
-     Enriched Interpretation
-          │
-          ▼
-     Unified Data Representation
-```
-
-### AI responsibilities
-
-AI models may assist with:
-
-- Understanding unfamiliar field names.
-- Interpreting ambiguous structures.
-- Identifying possible domain concepts.
-- Suggesting resource relationships.
-- Understanding natural-language instructions.
-- Proposing operations.
-- Planning more complex workflows.
-
-### AI restrictions
-
-- AI must not directly modify resource definitions.
-- AI responses must be validated.
-- Uncertain information must not be treated as fact.
-- AI must not control persistence integrity.
-- Deterministic execution must remain available without an AI provider.
-- Important operations must follow explicit authorization and validation policies.
-
-The Agent coordinates AI usage and evaluates its results.
-
-The Model abstraction should allow different providers without coupling the rest of the system to a specific implementation.
-
----
-
-## 7. Resource and Schema Management
-
-Resources represent structured entities within Acxius AI.
-
-They may contain fields, nested objects, collections, and relationships.
-
-The Resource model should evolve beyond a simple list of primitive fields to support more complex data structures.
+A Resource contains a name and a collection of fields.
 
 ### Example
 
-```json
-{
-  "name": "Ana",
-  "age": 33,
-  "phone": "980989088080",
-  "address": {
-    "city": "São Luís",
-    "state": "MA"
-  }
-}
+```text
+define Person(name, age)
 ```
 
-The system should be able to recognize the nested structure and propose an appropriate Resource representation.
+Expected result:
 
-### Dynamic Resource Discovery
+```text
+Resource registered: Person
+```
 
-Acxius should progressively support identifying structures from incoming data, even when the user has not explicitly defined a Resource beforehand.
+Field types do not need to be explicitly declared by the user.
 
-The system may:
+Initially, fields can remain unresolved until deterministic type detection is introduced.
 
-1. Receive an unfamiliar document.
-2. Analyze its structure.
-3. Identify fields and values.
-4. Infer possible types and meanings.
-5. Identify nested objects and collections.
-6. Propose a Resource definition.
-7. Validate the proposed structure.
-8. Register the Resource according to the applicable policy.
+### Resource Responsibilities
 
-### Schema Evolution
+- Represent structured data.
+- Store field definitions.
+- Support field types.
+- Provide a foundation for future nested structures.
 
-Resources should support controlled evolution.
+### Definition Registry
 
-When new fields appear, the system must distinguish between:
+The Definition Registry stores and retrieves registered resources.
 
-- Fields accepted only in an individual document.
-- Fields proposed as additions to a Resource.
-- Fields validated and incorporated into the official definition.
-
-The intended direction is a hybrid schema model: flexible enough to accommodate different documents, while maintaining control over registered definitions and data integrity.
-
-Schema evolution must not happen silently as an uncontrolled side effect of incoming requests.
-
-### ResourceBuilder
-
-Responsible for constructing Resource objects from structured and validated information.
-
-It should not independently interpret commands or determine semantic types.
-
-### DefinitionRegistry
-
-Stores and retrieves registered resource definitions.
-
-It provides a centralized way to access resources and their schemas.
+It must prevent invalid or duplicate definitions according to the applicable validation rules.
 
 ---
 
-## 8. Agents and Operation Coordination
+## 5. Data Operations
 
-The Agent coordinates Acxius capabilities.
-
-It should not become a container for all business logic or data interpretation rules.
-
-Its responsibilities include:
-
-- Understanding the operation context.
-- Coordinating data interpretation.
-- Requesting AI assistance when necessary.
-- Validating AI suggestions.
-- Identifying the tools required for an operation.
-- Coordinating execution.
-- Managing unresolved information.
-- Requesting confirmation when necessary.
-
-Over time, Agents may evolve from coordinating individual operations to organizing multi-step workflows.
-
-### Future objective: Goal-oriented execution
-
-Acxius should progressively develop the ability to understand objectives and organize the operations needed to achieve them.
-
-For example:
-
-> Receive sales data from this API, identify customers, organize orders, relate products, and make the information available for consultation.
-
-The system should eventually be capable of:
-
-1. Interpreting the requested objective.
-2. Identifying the required data sources.
-3. Discovering or proposing resources.
-4. Identifying the necessary tools.
-5. Organizing an execution plan.
-6. Validating important decisions.
-7. Requesting authorization when necessary.
-8. Executing the workflow.
-9. Returning the result.
-
-This is a long-term capability, not an assumption about the current implementation.
-
----
-
-## 9. Tools, Services, and Repositories
-
-### Tools
-
-Represent executable capabilities available to agents.
-
-Tools should be reusable and independent of the command interface.
-
-Examples include:
-
-- Creating records.
-- Retrieving records.
-- Updating records.
-- Deleting records.
-- Importing data.
-- Exporting data.
-- Calling external APIs.
-- Transforming information.
-- Validating data.
-
-A Tool Registry should allow tools to be registered and discovered without requiring the Agent to know every implementation in advance.
-
-### Services
-
-Contain application-level operations and business rules.
-
-They coordinate the work required to perform an operation without depending on how the user requested it.
-
-### Repositories
-
-Handle data persistence.
-
-Repositories isolate storage mechanisms from application logic, allowing the system to evolve its storage implementation without coupling services to a specific database.
-
-The same services should be reusable regardless of the underlying storage mechanism.
-
----
-
-## 10. Data Operations
-
-Acxius AI is intended to provide reusable CRUD operations.
+Acxius will provide reusable CRUD operations.
 
 | Operation | Purpose |
 |---|---|
 | CREATE | Create records |
 | READ | Retrieve records |
-| UPDATE | Modify existing records |
+| UPDATE | Modify records |
 | DELETE | Remove records |
 
-These operations should be implemented through reusable tools and services.
+These operations will be implemented through a Data Service and a Repository.
 
-The same application logic should be available regardless of whether an operation originates from the command interface, an agent, an HTTP request, or an external integration.
+The Data Service handles application rules and validation.
 
-### Initial persistence strategy
+The Repository handles data storage and retrieval.
 
-The first implementation will prioritize in-memory storage to establish a complete execution flow.
+This separation allows storage implementations to change without rewriting the operation logic.
 
-Database persistence will be introduced incrementally.
+### Initial Storage
 
-SQLite is a planned initial database option, followed by the possibility of supporting PostgreSQL and other storage systems.
+The first implementation will use in-memory storage.
 
-### Storage independence
+This allows the complete data flow to be developed and tested without requiring an external database.
 
-The internal data representation should not be tied to a specific database model.
-
-Acxius should be capable of supporting relational and non-relational storage mechanisms through repository abstractions.
-
-Its internal representation may be document-oriented and flexible without requiring the system to use exclusively NoSQL databases.
+SQLite will be considered after the initial execution flow is stable.
 
 ---
 
-## 11. Import and Export
+## 6. First Functional Objective
 
-The system is intended to support structured data exchange.
+The first milestone is to support the following complete scenario.
 
-Planned capabilities include:
+### 1. Define a Resource
 
-- CSV import and export.
-- Excel import and export.
-- JSON processing.
-- Data validation.
-- Automatic structure analysis.
-- Resource-based field mapping.
-- Reusable import and export operations.
+```text
+acxius> define Person(name, age)
+Resource registered: Person
+```
 
-Importers should use the Data Understanding capabilities rather than implementing independent and duplicated type inference logic.
+### 2. Create a Record
 
-These capabilities should be exposed through reusable tools and services.
+```text
+acxius> create Person("Ana", 25)
+Record created successfully.
+```
+
+### 3. Create Another Record
+
+```text
+acxius> create Person("Maria", 30)
+Record created successfully.
+```
+
+### 4. Retrieve Records
+
+```text
+acxius> get Person()
+```
+
+Expected result:
+
+```json
+[
+  {
+    "id": "uuid-1",
+    "name": "Ana",
+    "age": 25
+  },
+  {
+    "id": "uuid-2",
+    "name": "Maria",
+    "age": 30
+  }
+]
+```
+
+The identifiers above are illustrative.
+
+### 5. Validate Data
+
+The system must ensure that:
+
+- Records cannot be created for undefined resources.
+- Field counts are validated.
+- Values respect their expected types.
+- Each record receives a unique identifier.
+- Invalid operations do not modify stored data.
+- Records remain available during the application session.
+
+This scenario is the foundation for the next development stages.
 
 ---
 
-## 12. HTTP and External Integrations
+## 7. Data Understanding
 
-Acxius AI is designed to communicate with internal and external services.
+After establishing the initial CRUD flow, Acxius will progressively introduce deterministic data interpretation.
 
-HTTP is an important input and integration mechanism, but it should not become the center of the internal architecture.
+The initial supported types will be:
 
-The HTTP integration should provide a reusable communication layer.
+- String
+- Integer
+- Decimal
+- Boolean
+- Null
 
-Initial planned capabilities:
+Additional types such as UUID, Date, and DateTime may be introduced later.
 
-- GET.
-- POST.
-- PUT.
-- DELETE.
-- JSON serialization and deserialization.
-- Custom headers.
-- Authentication.
-- Request timeouts.
-- Error handling.
+### Type Detection
 
-Incoming HTTP data should pass through the same normalization and interpretation capabilities used by other input sources.
+The system should recognize native value representations without relying exclusively on field names.
 
-External API communication should be independent of the command parser and the AI model.
+Examples:
 
-The Agent can coordinate integrations through available tools and services.
+| Value | Detected type |
+|---|---|
+| `"Ana"` | String |
+| `25` | Integer |
+| `150.90` | Decimal |
+| `true` | Boolean |
+| `null` | Null |
 
-### Example
+### Type Inference
+
+Type inference will use available evidence, such as:
+
+- Field names.
+- Value representations.
+- Value formats.
+- Existing resource definitions.
+- Repeated observations.
+
+When the available evidence is insufficient, the field must remain unresolved.
+
+Semantic interpretation and contextual analysis will be introduced progressively.
+
+---
+
+## 8. Controlled Intelligence
+
+AI is an optional extension of Acxius, not a requirement for its core functionality.
+
+The initial implementation will prioritize deterministic processing.
+
+Later, an Agent may coordinate data interpretation and request assistance from an AI model when deterministic rules cannot confidently resolve an input.
+
+### Possible AI Responsibilities
+
+- Interpret unfamiliar field names.
+- Analyze ambiguous data.
+- Suggest possible data types.
+- Identify relationships between resources.
+- Interpret natural-language instructions.
+
+### Safety Rules
+
+- AI cannot directly modify registered resources.
+- AI suggestions must be validated.
+- Uncertain information must remain identifiable.
+- AI cannot bypass application validation.
+- Persistence operations must follow deterministic rules.
+- Structural changes must follow explicit validation policies.
+
+The system must remain fully operational without an AI provider.
+
+---
+
+## 9. Input Sources and Integrations
+
+Acxius will progressively support different input sources.
+
+Planned sources:
+
+- Terminal commands.
+- HTTP requests.
+- JSON documents.
+- CSV files.
+- Excel spreadsheets.
+- External APIs.
+
+Each input source will have its own adapter.
+
+Adapters will translate incoming information into a common internal representation.
+
+Business rules and data operations must remain independent of the input source.
+
+### Future HTTP Example
 
 ```http
 POST /data
@@ -622,53 +357,153 @@ Content-Type: application/json
 
 ```json
 {
-  "customer": "Ana",
-  "total": 150.90,
-  "items": [
-    {
-      "product": "Notebook",
-      "quantity": 1
-    }
-  ]
+  "name": "Ana",
+  "age": 25
 }
 ```
 
-Acxius should progressively develop the ability to recognize the structure, infer possible meanings, identify nested collections, and propose appropriate resources.
+The HTTP interface should eventually use the same Data Service and Repository as terminal commands.
 
-The interpretation must be validated before it is used to modify registered definitions or execute operations.
-
----
-
-## 13. Independence from Acxius Engine and Runtime
-
-Acxius AI is an independent project.
-
-It does not depend on Acxius Engine or Acxius Runtime for its core operations.
-
-Its command processing, agents, data understanding, resources, tools, persistence, and integrations are implemented within its own architecture.
-
-Future communication with other Acxius ecosystem components may happen through explicit interfaces, such as HTTP APIs.
+HTTP must remain an integration layer, not the center of the architecture.
 
 ---
 
-## 14. Technology
+## 10. Development Roadmap
+
+Development will follow functional milestones.
+
+Each milestone should produce something executable and testable before introducing additional complexity.
+
+### Phase 1 — Complete the Initial Execution Flow
+
+- Connect Command Parser and Command Executor.
+- Connect Resource Builder and Definition Registry.
+- Introduce Data Service.
+- Introduce In-Memory Repository.
+- Implement CREATE.
+- Implement READ.
+- Integrate the complete flow.
+
+**Goal:** Define, create, and retrieve records through the terminal.
+
+### Phase 2 — Complete CRUD
+
+- Implement UPDATE.
+- Implement DELETE.
+- Generate unique record identifiers.
+- Validate fields and values.
+- Prevent invalid operations from modifying data.
+- Expand automated tests.
+
+**Goal:** Complete basic data management.
+
+### Phase 3 — Data Understanding
+
+- Introduce native type detection.
+- Implement deterministic type inference.
+- Represent unresolved field types.
+- Improve data validation.
+- Support more structured values progressively.
+
+**Goal:** Understand incoming data without requiring explicit type declarations.
+
+### Phase 4 — Persistence
+
+- Introduce SQLite.
+- Implement persistent repositories.
+- Preserve the existing Data Service interface.
+- Test data integrity and retrieval.
+
+**Goal:** Store records beyond the application session.
+
+### Phase 5 — HTTP and Data Exchange
+
+- Introduce HTTP input.
+- Implement JSON processing.
+- Support POST, GET, PUT, and DELETE.
+- Add request validation and error handling.
+- Introduce CSV and Excel import/export.
+
+**Goal:** Make the same operations available to external systems.
+
+### Phase 6 — Agents and Optional AI
+
+- Introduce Agent coordination.
+- Add AI provider abstraction.
+- Implement optional AI-assisted interpretation.
+- Validate model responses.
+- Introduce contextual analysis progressively.
+
+**Goal:** Extend data understanding without compromising deterministic execution.
+
+### Future Direction
+
+- Dynamic resource discovery.
+- Controlled schema evolution.
+- Nested structures and relationships.
+- Reusable Tool Registry.
+- Multi-step workflow coordination.
+- More advanced autonomous operations.
+
+These are long-term capabilities and are not prerequisites for the initial implementation.
+
+---
+
+## 11. Development and Testing Strategy
+
+The project follows a practical development cycle:
+
+```text
+Implement
+    |
+    v
+Build
+    |
+    v
+Run Tests
+    |
+    v
+Validate Execution
+    |
+    v
+Commit
+    |
+    v
+Next Feature
+```
+
+Development rules:
+
+1. Implement one functional change at a time.
+2. Prefer complete execution scenarios over isolated abstractions.
+3. Keep component responsibilities clear.
+4. Avoid unnecessary dependencies.
+5. Validate changes before committing.
+6. Introduce additional complexity only when justified by a real requirement.
+
+Automated tests should cover both individual components and integrated execution flows.
+
+---
+
+## 12. Technology
 
 | Technology | Purpose |
 |---|---|
 | C++20 | Core implementation |
 | CMake | Build system |
-| CTest | Automated tests |
-| HTTP | External communication |
+| CTest | Automated testing |
 | JSON | Structured data exchange |
-| AI Models | Optional interpretation and assistance |
+| HTTP | External communication |
+| SQLite | Planned initial persistent storage |
+| AI Models | Optional interpretation |
 
-The architecture should avoid unnecessary dependencies and keep integrations replaceable.
+The project should avoid unnecessary dependencies and keep external integrations replaceable.
 
 ---
 
-## 15. Current Project Structure
+## 13. Current Project Structure
 
-The current implementation includes:
+The project is organized around the components currently being implemented.
 
 ```text
 acxius-ai/
@@ -696,146 +531,21 @@ acxius-ai/
 │   │   ├── resource_builder.cpp
 │   │   └── resource_builder.hpp
 │   │
-│   ├── agent/
-│   │   └── agent.hpp
-│   │
-│   ├── models/
-│   │   └── model.hpp
-│   │
 │   └── main.cpp
 │
 └── tests/
     └── command_parser_test.cpp
 ```
 
-This is the current project structure, not the final architecture.
+The structure will evolve as new functional components are introduced.
 
-New modules will be introduced as their responsibilities are implemented.
-
----
-
-## 16. Current Implementation Status
-
-### Implemented
-
-- C++20 project configuration with CMake.
-- Command interface.
-- Command parser.
-- Structured Command representation.
-- Resource and ResourceField models.
-- FieldType enumeration.
-- Unknown field type.
-- ResourceBuilder.
-- DefinitionRegistry.
-- Command execution for resource definition and retrieval.
-- Initial automated parser tests.
-
-### Initial Interfaces
-
-- Agent abstraction.
-- Model abstraction for optional AI integration.
-
-These interfaces are initial foundations and are not yet integrated into a complete intelligent execution flow.
-
-### In Development
-
-- Deterministic field type inference.
-- Data interpretation architecture.
-- Agent orchestration.
-- Resource definition validation.
-- Expanded operation execution.
-
-### Planned
-
-- Structural data analysis.
-- Native type detection.
-- Semantic and contextual analysis.
-- Unified internal data representation.
-- Dynamic resource discovery.
-- Controlled schema evolution.
-- Nested objects and collections.
-- Tool abstraction and Tool Registry.
-- Reusable CRUD operations.
-- In-memory data storage.
-- Services and Repositories.
-- CSV and Excel import/export.
-- HTTP client and REST integrations.
-- Optional AI provider implementations.
-- Goal-oriented workflow execution.
-- Expanded automated tests.
+Directories and abstractions should not be created before they are needed.
 
 ---
 
-## 17. Development Roadmap
+## 14. Build and Run
 
-Development will prioritize establishing functional end-to-end flows while progressively expanding the system's capabilities.
-
-The roadmap represents an evolutionary direction. Components may be developed and integrated incrementally rather than requiring an entire phase to be completed before another begins.
-
-### Phase 1 — Data Understanding Foundation
-
-- Define a unified internal data representation.
-- Recognize primitive and structured values.
-- Implement structural analysis.
-- Implement deterministic type detection.
-- Develop field type inference.
-- Introduce semantic and contextual evidence progressively.
-- Represent unresolved interpretations.
-
-### Phase 2 — Resource and Schema Management
-
-- Evolve the Resource model.
-- Support nested objects and collections.
-- Implement Resource construction from interpreted data.
-- Introduce dynamic resource discovery.
-- Implement controlled schema evolution.
-- Validate and register resource definitions.
-
-### Phase 3 — Agent and Intelligent Interpretation
-
-- Integrate Agent with Data Understanding.
-- Introduce optional AI fallback.
-- Validate model responses.
-- Improve contextual interpretation.
-- Allow agents to coordinate available capabilities.
-
-### Phase 4 — Data Operations
-
-- Introduce reusable Tool interfaces.
-- Implement Tool Registry.
-- Implement in-memory storage.
-- Implement CREATE, READ, UPDATE, and DELETE.
-- Connect tools, services, and repositories.
-- Reuse operations across different input sources.
-
-### Phase 5 — Data Exchange and Integrations
-
-- Implement JSON processing.
-- CSV import and export.
-- Excel import and export.
-- HTTP client.
-- REST operations.
-- Authentication and request configuration.
-- External service integrations.
-
-### Phase 6 — Advanced Intelligence and Automation
-
-- Improve natural-language interpretation.
-- Discover relationships between resources.
-- Interpret complex operational objectives.
-- Plan multi-step workflows.
-- Compose reusable tools.
-- Coordinate execution across services.
-- Introduce authorization and execution controls.
-- Support more advanced autonomous operations.
-
-Throughout all phases, deterministic execution and modularity remain fundamental architectural requirements.
-
----
-
-## 18. Build and Run
-
-Configure the project:
+Configure:
 
 ```bash
 cmake -S . -B build
@@ -861,27 +571,23 @@ Run Acxius AI:
 
 ---
 
-## 19. Project Direction
+## 15. Project Direction
 
-Acxius AI is being developed as an intelligent, modular system for understanding data, organizing information, executing operations, and integrating different systems.
+Acxius AI is being developed as an independent system for understanding data, organizing resources, and executing operations.
 
-Its central idea is to combine:
+Its development starts with a simple and reliable foundation:
 
-- A simple command language.
-- Multiple input sources.
-- Intelligent data understanding.
-- Deterministic inference.
-- Contextual and semantic interpretation.
-- Dynamic resource management.
-- Functional agents.
-- Reusable tools.
-- Independent services and repositories.
-- Optional AI capabilities.
-- Extensible integrations.
-- Goal-oriented execution.
+- A custom command language.
+- Structured resources.
+- Deterministic validation.
+- Reusable data operations.
+- In-memory storage.
+- A modular execution flow.
 
-The long-term objective is to create a system that does not merely receive instructions and execute predefined operations, but progressively develops the ability to understand information, recognize what needs to be done, organize the necessary resources, and coordinate the execution of complex processes.
+From this foundation, the system will progressively evolve to support persistent storage, multiple input sources, data interpretation, external integrations, and optional AI capabilities.
 
-**AI should enhance the system, not become a requirement for its existence.**
+The priority is not to implement every planned capability immediately.
 
-**Acxius AI — An intelligent system for understanding data and executing operations.**
+The priority is to build a reliable system, one complete and testable feature at a time.
+
+**Acxius AI — Understand data. Organize resources. Execute operations.**
